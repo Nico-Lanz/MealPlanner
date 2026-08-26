@@ -39,7 +39,7 @@ public final class FoodService implements IFoodUseCases {
 
         FoodName name = new FoodName(command.name());
         if (foodRepository.existsByName(name)) {
-            throw new IllegalArgumentException("Food name already exists: " + name.name());
+            throw new FoodAlreadyExistsException(name);
         }
 
         NutritionValuesPer100g nutritionValues = nutritionValuesFrom(command);

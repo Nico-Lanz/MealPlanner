@@ -12,7 +12,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-public final class FoodRepositoryAdapter implements IFoodRepositoryPort {
+public class FoodRepositoryAdapter implements IFoodRepositoryPort {
 
     private final IFoodJpaRepository foodJpaRepository;
     private final FoodJpaMapper mapper;
