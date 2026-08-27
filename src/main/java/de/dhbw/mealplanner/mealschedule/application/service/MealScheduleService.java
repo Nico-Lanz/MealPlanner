@@ -9,12 +9,14 @@ import de.dhbw.mealplanner.mealschedule.domain.model.MealSchedule;
 import de.dhbw.mealplanner.mealschedule.domain.model.MealSlot;
 import de.dhbw.mealplanner.mealschedule.domain.vo.MealSlotName;
 import de.dhbw.mealplanner.mealschedule.domain.vo.TimeWindow;
+import org.springframework.stereotype.Service;
 
 import java.time.LocalTime;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
+@Service
 public class MealScheduleService implements IMealScheduleUseCases {
 
     private final IMealScheduleRepositoryPort mealScheduleRepository;
