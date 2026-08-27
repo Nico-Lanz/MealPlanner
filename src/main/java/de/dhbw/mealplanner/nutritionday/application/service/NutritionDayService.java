@@ -13,12 +13,14 @@ import de.dhbw.mealplanner.nutritionday.application.port.out.INutritionDayReposi
 import de.dhbw.mealplanner.nutritionday.domain.model.MealEntry;
 import de.dhbw.mealplanner.nutritionday.domain.model.MealEntrySourceType;
 import de.dhbw.mealplanner.nutritionday.domain.model.NutritionDay;
+import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+@Service
 public class NutritionDayService implements INutritionDayUseCases {
 
     private final INutritionDayRepositoryPort nutritionDayRepository;
@@ -72,6 +74,14 @@ public class NutritionDayService implements INutritionDayUseCases {
         Objects.requireNonNull(command);
 
         NutritionDay nutritionDay = findNutritionDay(command.nutritionDayId());
+        if (nutritionDay.entries().stream()
+                .noneMatch(entry -> entry.id().equals(command.mealEntryId()))) {
+            throw new MealEntryNotFoundException(
+                    command.nutritionDayId(),
+                    command.mealEntryId()
+            );
+        }
+
         return nutritionDayRepository.save(nutritionDay.removeEntry(command.mealEntryId()));
     }
 
