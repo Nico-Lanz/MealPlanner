@@ -14,12 +14,14 @@ import de.dhbw.mealplanner.recipe.application.port.out.IRecipeRepositoryPort;
 import de.dhbw.mealplanner.recipe.domain.model.Recipe;
 import de.dhbw.mealplanner.recipe.domain.model.RecipeIngredient;
 import de.dhbw.mealplanner.recipe.domain.vo.RecipeName;
+import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+@Service
 public class RecipeService implements IRecipeUseCases {
 
     private static final AbsoluteNutritionValues ZERO_NUTRITION =
