@@ -6,9 +6,11 @@ import de.dhbw.mealplanner.nutritiongoal.application.port.in.UpdateNutritionGoal
 import de.dhbw.mealplanner.nutritiongoal.application.port.out.INutritionGoalRepositoryPort;
 import de.dhbw.mealplanner.nutritiongoal.domain.model.NutritionGoal;
 import de.dhbw.mealplanner.nutritiongoal.domain.vo.NutritionTargets;
+import org.springframework.stereotype.Service;
 
 import java.util.Objects;
 
+@Service
 public class NutritionGoalService implements INutritionGoalUseCases {
 
     private final INutritionGoalRepositoryPort nutritionGoalRepository;
