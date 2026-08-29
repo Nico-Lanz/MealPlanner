@@ -7,7 +7,6 @@ public record UpdateMealSlotCommand(
         UUID mealSlotId,
         String name,
         LocalTime start,
-        LocalTime end,
-        int orderIndex
+        LocalTime end
 ) {
 }

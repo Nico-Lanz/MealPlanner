@@ -39,10 +39,9 @@ public final class MealSlot {
 
     public static MealSlot createNew(
             MealSlotName name,
-            TimeWindow timeWindow,
-            int orderIndex
+            TimeWindow timeWindow
     ) {
-        return new MealSlot(UUID.randomUUID(), name, timeWindow, orderIndex);
+        return new MealSlot(UUID.randomUUID(), name, timeWindow, 0);
     }
 
     public static MealSlot rehydrate(
