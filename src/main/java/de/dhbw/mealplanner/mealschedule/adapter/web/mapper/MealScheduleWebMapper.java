@@ -10,7 +10,6 @@ import de.dhbw.mealplanner.mealschedule.domain.model.MealSchedule;
 import de.dhbw.mealplanner.mealschedule.domain.model.MealSlot;
 import org.springframework.stereotype.Component;
 
-import java.util.Comparator;
 import java.util.UUID;
 
 @Component
@@ -20,8 +19,7 @@ public final class MealScheduleWebMapper {
         return new AddMealSlotCommand(
                 request.name(),
                 request.start(),
-                request.end(),
-                request.orderIndex()
+                request.end()
         );
     }
 
@@ -30,8 +28,7 @@ public final class MealScheduleWebMapper {
                 slotId,
                 request.name(),
                 request.start(),
-                request.end(),
-                request.orderIndex()
+                request.end()
         );
     }
 
@@ -39,7 +36,6 @@ public final class MealScheduleWebMapper {
         return new MealScheduleResponse(
                 mealSchedule.id(),
                 mealSchedule.slots().stream()
-                        .sorted(Comparator.comparingInt(MealSlot::orderIndex))
                         .map(this::toResponse)
                         .toList()
         );

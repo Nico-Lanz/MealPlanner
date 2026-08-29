@@ -10,6 +10,7 @@ import de.dhbw.mealplanner.mealschedule.domain.model.MealSlot;
 import de.dhbw.mealplanner.mealschedule.domain.vo.MealSlotName;
 import de.dhbw.mealplanner.mealschedule.domain.vo.TimeWindow;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalTime;
 import java.util.Objects;
@@ -31,10 +32,10 @@ public class MealScheduleService implements IMealScheduleUseCases {
     }
 
     @Override
+    @Transactional
     public MealSchedule createDefaultMealSchedule() {
-        if (mealScheduleRepository.findCurrent().isPresent()) {
-            throw new MealScheduleAlreadyExistsException();
-        }
+        mealScheduleRepository.findCurrent()
+                .ifPresent(schedule -> mealScheduleRepository.deleteById(schedule.id()));
         return mealScheduleRepository.save(MealSchedule.createDefault());
     }
 
@@ -45,8 +46,7 @@ public class MealScheduleService implements IMealScheduleUseCases {
         MealSchedule schedule = findCurrentMealSchedule();
         MealSlot slot = MealSlot.createNew(
                 new MealSlotName(command.name()),
-                new TimeWindow(command.start(), command.end()),
-                command.orderIndex()
+                new TimeWindow(command.start(), command.end())
         );
         return mealScheduleRepository.save(schedule.addSlot(slot));
     }
@@ -57,10 +57,17 @@ public class MealScheduleService implements IMealScheduleUseCases {
 
         MealSchedule schedule = findCurrentMealSchedule();
         MealSlot existingSlot = findSlot(schedule, command.mealSlotId());
-        MealSlot updatedSlot = existingSlot
-                .rename(new MealSlotName(command.name()))
-                .changeTimeWindow(new TimeWindow(command.start(), command.end()))
-                .withOrderIndex(command.orderIndex());
+        MealSlot updatedSlot = existingSlot;
+
+        if (command.name() != null) {
+            updatedSlot = updatedSlot.rename(new MealSlotName(command.name()));
+        }
+        if (command.start() != null || command.end() != null) {
+            TimeWindow existingWindow = existingSlot.timeWindow();
+            LocalTime start = command.start() != null ? command.start() : existingWindow.start();
+            LocalTime end = command.end() != null ? command.end() : existingWindow.end();
+            updatedSlot = updatedSlot.changeTimeWindow(new TimeWindow(start, end));
+        }
 
         return mealScheduleRepository.save(schedule.updateSlot(updatedSlot));
     }

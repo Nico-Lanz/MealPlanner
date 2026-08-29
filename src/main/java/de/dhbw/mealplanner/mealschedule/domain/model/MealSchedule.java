@@ -5,6 +5,7 @@ import de.dhbw.mealplanner.mealschedule.domain.vo.TimeWindow;
 
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -26,19 +27,19 @@ public final class MealSchedule {
         validateSlots(slots);
 
         this.id = id;
-        this.slots = List.copyOf(slots);
+        this.slots = normalizeSlots(slots);
     }
 
     public static MealSchedule createDefault() {
         return new MealSchedule(
                 UUID.randomUUID(),
                 List.of(
-                        createSlot("Breakfast", 0, 0, 9, 0),
-                        createSlot("Snack 1", 9, 0, 11, 1),
-                        createSlot("Lunch", 11, 0, 13, 2),
-                        createSlot("Snack 2", 13, 0, 16, 3),
-                        createSlot("Dinner", 16, 0, 20, 4),
-                        createSlot("Snack 3", 20, 0, 0, 5)
+                        createSlot("Breakfast", 0, 0, 9),
+                        createSlot("Snack 1", 9, 0, 11),
+                        createSlot("Lunch", 11, 0, 13),
+                        createSlot("Snack 2", 13, 0, 16),
+                        createSlot("Dinner", 16, 0, 20),
+                        createSlot("Snack 3", 20, 0, 0)
                 )
         );
     }
@@ -122,22 +123,19 @@ public final class MealSchedule {
             String name,
             int startHour,
             int startMinute,
-            int endHour,
-            int orderIndex
+            int endHour
     ) {
         return MealSlot.createNew(
                 new MealSlotName(name),
                 new TimeWindow(
                         LocalTime.of(startHour, startMinute),
                         LocalTime.of(endHour, 0)
-                ),
-                orderIndex
+                )
         );
     }
 
     private static void validateSlots(List<MealSlot> slots) {
         HashSet<UUID> ids = new HashSet<>();
-        HashSet<Integer> orderIndexes = new HashSet<>();
 
         for (int index = 0; index < slots.size(); index++) {
             MealSlot slot = slots.get(index);
@@ -147,11 +145,6 @@ public final class MealSchedule {
             if (!ids.add(slot.id())) {
                 throw new IllegalArgumentException("Meal slot id already exists: " + slot.id());
             }
-            if (!orderIndexes.add(slot.orderIndex())) {
-                throw new IllegalArgumentException(
-                        "Meal slot order index already exists: " + slot.orderIndex()
-                );
-            }
 
             for (int otherIndex = 0; otherIndex < index; otherIndex++) {
                 MealSlot other = slots.get(otherIndex);
@@ -160,6 +153,19 @@ public final class MealSchedule {
                 }
             }
         }
+    }
+
+    private static List<MealSlot> normalizeSlots(List<MealSlot> slots) {
+        List<MealSlot> sortedSlots = slots.stream()
+                .sorted(Comparator.comparing(slot -> slot.timeWindow().start()))
+                .toList();
+        List<MealSlot> normalizedSlots = new ArrayList<>(sortedSlots.size());
+
+        for (int index = 0; index < sortedSlots.size(); index++) {
+            normalizedSlots.add(sortedSlots.get(index).withOrderIndex(index));
+        }
+
+        return List.copyOf(normalizedSlots);
     }
 
     private static boolean overlaps(TimeWindow first, TimeWindow second) {
