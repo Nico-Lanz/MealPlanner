@@ -10,6 +10,7 @@ import de.dhbw.mealplanner.mealschedule.domain.model.MealSlot;
 import de.dhbw.mealplanner.mealschedule.domain.vo.MealSlotName;
 import de.dhbw.mealplanner.mealschedule.domain.vo.TimeWindow;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalTime;
 import java.util.Objects;
@@ -31,10 +32,10 @@ public class MealScheduleService implements IMealScheduleUseCases {
     }
 
     @Override
+    @Transactional
     public MealSchedule createDefaultMealSchedule() {
-        if (mealScheduleRepository.findCurrent().isPresent()) {
-            throw new MealScheduleAlreadyExistsException();
-        }
+        mealScheduleRepository.findCurrent()
+                .ifPresent(schedule -> mealScheduleRepository.deleteById(schedule.id()));
         return mealScheduleRepository.save(MealSchedule.createDefault());
     }
 
