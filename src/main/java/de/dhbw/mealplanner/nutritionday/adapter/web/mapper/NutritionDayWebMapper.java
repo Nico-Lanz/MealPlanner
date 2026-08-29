@@ -27,7 +27,8 @@ public final class NutritionDayWebMapper {
                 request.sourceId(),
                 request.sourceType(),
                 null,
-                request.amountInGrams()
+                request.amountInGrams(),
+                request.consumedAt()
         );
     }
 

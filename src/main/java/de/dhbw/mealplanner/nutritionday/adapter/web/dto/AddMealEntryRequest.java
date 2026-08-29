@@ -5,11 +5,13 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 import java.math.BigDecimal;
+import java.time.LocalTime;
 import java.util.UUID;
 
 public record AddMealEntryRequest(
         @NotNull UUID sourceId,
         @NotNull MealEntrySourceType sourceType,
-        @NotNull @Positive BigDecimal amountInGrams
+        @NotNull @Positive BigDecimal amountInGrams,
+        LocalTime consumedAt
 ) {
 }
